@@ -52,7 +52,7 @@ fn write_definitions_header() {
 fn main() {
     write_definitions_header();
 
-    let qtbuild = qt_build_utils::QtBuild::new(vec!["Core".to_owned()])
+    let qtbuild = qt_build_utils::QtBuild::new(vec!["Core".to_owned()], true)
         .expect("Could not find Qt installation");
 
     let emscripten_targeted = match std::env::var("CARGO_CFG_TARGET_OS") {

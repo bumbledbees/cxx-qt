@@ -109,7 +109,7 @@ impl QtBuild {
     /// Create a [QtBuild] automatically determining the [QtInstallation] depending on enable features
     /// and specify which Qt modules you are linking, ommitting the `Qt` prefix (`"Core"`
     /// rather than `"QtCore"`).
-    pub fn new(qt_modules: Vec<String>) -> anyhow::Result<Self> {
+    pub fn new(qt_modules: Vec<String>, link_debug_modules: bool) -> anyhow::Result<Self> {
         let find_qt_installation = || -> anyhow::Result<Box<dyn QtInstallation>> {
             // If QMAKE env var is set then try this first
             //
@@ -216,7 +216,7 @@ impl QtBuild {
             Err(QtBuildError::QtMissing.into())
         };
 
-        Ok(Self::with_installation(find_qt_installation()?, qt_modules))
+        Ok(Self::with_installation(find_qt_installation()?, qt_modules, link_debug_modules))
     }
 
     /// Create a [QtBuild] using the given [QtInstallation] and specify which
@@ -224,9 +224,15 @@ impl QtBuild {
     pub fn with_installation(
         qt_installation: Box<dyn QtInstallation>,
         mut qt_modules: Vec<String>,
+        link_debug_modules: bool,
     ) -> Self {
         if qt_modules.is_empty() {
             qt_modules.push("Core".to_owned());
+        }
+        if link_debug_modules {
+            for module in qt_modules.iter_mut() {
+                module.push('d');
+            }
         }
 
         Self {

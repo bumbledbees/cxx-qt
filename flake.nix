@@ -15,10 +15,12 @@
         overrides = (builtins.fromTOML (builtins.readFile (self + "/rust-toolchain.toml")));
         qtEnv = with pkgs.qt6; env "qt-custom-${qtbase.version}" [
           qtbase
+          qtbase.debug
           qmake
           qttools
           qtwayland
           qtdeclarative
+          qtdeclarative.debug
           qtlanguageserver
           qt3d
           qtquick3d

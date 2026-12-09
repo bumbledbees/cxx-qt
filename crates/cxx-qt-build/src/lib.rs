@@ -370,6 +370,7 @@ pub struct CxxQtBuilder {
     include_prefix: String,
     crate_include_root: Option<String>,
     additional_include_dirs: Vec<PathBuf>,
+    link_debug_modules: bool,
 }
 
 impl CxxQtBuilder {
@@ -412,6 +413,7 @@ impl CxxQtBuilder {
             include_prefix: crate_name(),
             crate_include_root: Some(String::new()),
             additional_include_dirs: vec![],
+            link_debug_modules: false,
         }
     }
 
@@ -673,6 +675,12 @@ impl CxxQtBuilder {
     /// Cxx-Qt.
     pub unsafe fn cc_builder(mut self, mut callback: impl FnMut(&mut cc::Build)) -> Self {
         callback(&mut self.cc_builder);
+        self
+    }
+
+    /// Specify whether or not to link against the debug versions of Qt libraries.
+    pub fn link_debug_modules(mut self, link: bool) -> Self {
+        self.link_debug_modules = link;
         self
     }
 
@@ -1248,8 +1256,9 @@ extern "C" bool {init_fun}() {{
 
         let header_root = dir::header_root();
 
-        let mut qtbuild = qt_build_utils::QtBuild::new(qt_modules.iter().cloned().collect())
-            .expect("Could not find Qt installation");
+        let mut qtbuild = qt_build_utils::QtBuild::new(
+            qt_modules.iter().cloned().collect(), self.link_debug_modules
+        ).expect("Could not find Qt installation");
         if let Some(autorcc) = env::var_os("CXX_QT_AUTORCC_OPTIONS") {
             let autorcc = autorcc
                 .to_str()
